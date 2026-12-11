@@ -36,7 +36,8 @@ export async function analyzeNews(headline, content) {
 }
 
 export async function fetchHistory() {
-  const res = await fetch(`${API_BASE}/api/history?sessionId=${getSessionId()}`)
+  const params = new URLSearchParams({ sessionId: getSessionId() })
+  const res = await fetch(`${API_BASE}/api/history?${params.toString()}`)
   const data = await res.json()
   if (!res.ok) throw new Error(data.error || 'Failed to load history')
   return data
