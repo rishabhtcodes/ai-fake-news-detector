@@ -1,0 +1,9 @@
+{
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fake-news-db",
+      "database_id": "c8406551-4a29-44f9-9956-7d67aebe759b"
+    }
+  ]
+}
