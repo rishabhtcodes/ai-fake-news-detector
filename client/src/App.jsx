@@ -19,7 +19,9 @@ export default function App() {
   const [stats, setStats] = useState([])
 
   useEffect(() => {
-    checkHealth().then(setApiOnline)
+    checkHealth()
+      .then(setApiOnline)
+      .catch(() => setApiOnline(false))
     fetchHistory()
       .then((data) => {
         setHistory(data.history || [])
