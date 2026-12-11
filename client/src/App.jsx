@@ -1,122 +1,119 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState, useEffect } from 'react'
+import { AlertCircle, X } from 'lucide-react'
+import { checkHealth, analyzeNews, fetchHistory } from './api'
+import Navbar from './components/Navbar'
+import AnalyzerForm from './components/AnalyzerForm'
+import ResultCard from './components/ResultCard'
+import HistorySidebar from './components/HistorySidebar'
+import AnalyticsDashboard from './components/AnalyticsDashboard'
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [apiOnline, setApiOnline] = useState(false)
+  const [activeTab, setActiveTab] = useState('analyzer')
+  const [headline, setHeadline] = useState('')
+  const [content, setContent] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [result, setResult] = useState(null)
+  const [history, setHistory] = useState([])
+  const [stats, setStats] = useState([])
+
+  useEffect(() => {
+    checkHealth().then(setApiOnline)
+    fetchHistory()
+      .then((data) => {
+        setHistory(data.history || [])
+        setStats(data.stats || [])
+        if (data.history?.length > 0) {
+          setResult(data.history[0])
+        }
+      })
+      .catch(() => {})
+  }, [])
+
+  const handleSelectSample = (sample) => {
+    setHeadline(sample.headline)
+    setContent(sample.content)
+    setError('')
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    if (!headline.trim() || !content.trim()) return
+
+    setLoading(true)
+    setError('')
+    try {
+      const data = await analyzeNews(headline.trim(), content.trim())
+      setResult(data)
+      setHistory((prev) => [data, ...prev])
+      setStats((prev) => {
+        const existing = prev.find((s) => s.verdict === data.verdict)
+        if (existing) {
+          return prev.map((s) =>
+            s.verdict === data.verdict ? { ...s, count: s.count + 1 } : s
+          )
+        }
+        return [...prev, { verdict: data.verdict, count: 1 }]
+      })
+    } catch (err) {
+      setError(err.message || 'An unexpected error occurred.')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+      <Navbar
+        apiOnline={apiOnline}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+      />
 
-      <div className="ticks"></div>
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        {error && (
+          <div className="mb-6 flex items-center justify-between gap-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+              <span>{error}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setError('')}
+              className="rounded p-1 text-rose-400 transition-colors hover:bg-rose-500/20"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        {activeTab === 'analyzer' ? (
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="space-y-6 lg:col-span-2">
+              <AnalyzerForm
+                headline={headline}
+                setHeadline={setHeadline}
+                content={content}
+                setContent={setContent}
+                loading={loading}
+                onSubmit={handleSubmit}
+                onSelectSample={handleSelectSample}
+              />
+              <ResultCard result={result} />
+            </div>
+            <div>
+              <HistorySidebar
+                history={history}
+                selectedId={result?.id}
+                onSelect={(item) => setResult(item)}
+              />
+            </div>
+          </div>
+        ) : (
+          <AnalyticsDashboard history={history} stats={stats} />
+        )}
+      </main>
+    </div>
   )
 }
-
-export default App
