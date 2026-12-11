@@ -64,14 +64,23 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+    <div className="min-h-screen bg-[#08080a] text-zinc-100">
       <Navbar
         apiOnline={apiOnline}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
       />
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <div className="mb-6">
+          <h1 className="text-xl font-semibold tracking-tight text-zinc-100">
+            Verification Desk
+          </h1>
+          <p className="mt-1 text-sm text-zinc-400">
+            Evaluate headlines and articles for factual credibility, bias intensity, and manipulation signals.
+          </p>
+        </div>
+
         {error && (
           <div className="mb-6 flex items-center justify-between gap-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
             <div className="flex items-center gap-2">
@@ -89,8 +98,8 @@ export default function App() {
         )}
 
         {activeTab === 'analyzer' ? (
-          <div className="grid gap-6 lg:grid-cols-3">
-            <div className="space-y-6 lg:col-span-2">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+            <div className="space-y-6 lg:col-span-8">
               <AnalyzerForm
                 headline={headline}
                 setHeadline={setHeadline}
@@ -102,7 +111,7 @@ export default function App() {
               />
               <ResultCard result={result} />
             </div>
-            <div>
+            <div className="lg:col-span-4">
               <HistorySidebar
                 history={history}
                 selectedId={result?.id}
