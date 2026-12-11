@@ -3,8 +3,14 @@
 @layer base {
   html,
   body {
-    background-color: #09090b;
+    background-color: #08080a;
     color: #f4f4f5;
     color-scheme: dark;
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
 }
