@@ -1,4 +1,7 @@
 {
+  "name": "ai-fake-news-detector-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-01-01",
   "d1_databases": [
     {
       "binding": "DB",
